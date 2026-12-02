@@ -118,7 +118,6 @@ class WarframeMarketBot:
                 log(f"[!] Ошибка входа (статус {resp.status_code}): {resp.text}")
                 return False
 
-            # Извлекаем JWT токен и устанавливаем Bearer заголовок для всех запросов к API v2
             self.jwt_token = self.session.cookies.get("JWT")
             if self.jwt_token:
                 self.session.headers["Authorization"] = f"Bearer {self.jwt_token}"
@@ -159,7 +158,6 @@ class WarframeMarketBot:
                 itm_id = itm.get("id")
                 slug = itm.get("slug")
                 i18n = itm.get("i18n", {})
-                # Берем русское название, если нет — английское
                 ru_info = i18n.get("ru", {})
                 en_info = i18n.get("en", {})
                 name = ru_info.get("name") or en_info.get("name") or slug
@@ -180,7 +178,6 @@ class WarframeMarketBot:
             resp = self.session.get(f"{self.API_V2_URL}/orders/my", timeout=15)
             resp.raise_for_status()
             orders = resp.json().get("data", [])
-            # Фильтруем только лоты на продажу (sell)
             sell_orders = [o for o in orders if o.get("type") == "sell" and o.get("visible", True)]
             return sell_orders
         except Exception as e:
@@ -214,20 +211,16 @@ class WarframeMarketBot:
 
         valid_competitors = []
         for o in all_orders:
-            # Только продажа
             if o.get("type") != "sell":
                 continue
-            # Только видимые
             if not o.get("visible", True):
                 continue
-            # Исключаем свой собственный заказ
             if o.get("id") == my_id:
                 continue
             user_info = o.get("user", {})
             if user_info.get("id") == my_user_id or user_info.get("slug") == my_slug:
                 continue
 
-            # Фильтр по статусу конкурента (ingame, online)
             user_status = user_info.get("status")
             if user_status not in self.competitor_statuses:
                 continue
@@ -299,12 +292,10 @@ class WarframeMarketBot:
             curr_plat = order.get("platinum")
             qty = order.get("quantity", 1)
 
-            # Получаем слаг и имя предмета из каталога
             item_info = self.items_catalog.get(item_id, {})
             item_slug = item_info.get("slug")
             item_name = item_info.get("name", item_slug or item_id)
 
-            # Дополнительное описание (ранг, звёзды)
             extra_desc = []
             if order.get("rank") is not None:
                 extra_desc.append(f"Ранг {order['rank']}")
@@ -319,7 +310,6 @@ class WarframeMarketBot:
                 log(f"    [!] Пропуск: Не удалось определить slug для itemId {item_id}")
                 continue
 
-            # Получаем конкурентов
             competitors = self.get_competitor_orders(item_slug, order)
 
             if not competitors:
@@ -327,7 +317,6 @@ class WarframeMarketBot:
                 no_competitors_count += 1
                 continue
 
-            # Находим минимальную цену конкурента
             cheapest = min(competitors, key=lambda x: x.get("platinum", 999999))
             min_comp_plat = cheapest.get("platinum")
             comp_user = cheapest.get("user", {})
@@ -396,7 +385,6 @@ def main():
     parser.add_argument("--include-online", action="store_true", help="Учитывать также игроков со статусом 'online' (на сайте, но не в игре)")
     args = parser.parse_args()
 
-    # Загружаем настройки
     config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), args.config)
     cfg = load_config(config_path)
 
@@ -411,17 +399,14 @@ def main():
 
     bot = WarframeMarketBot(cfg)
 
-    # 1. Авторизация
     if not bot.login():
         log("[!] Не удалось авторизоваться. Завершение работы.")
         sys.exit(1)
 
-    # 2. Загрузка каталога предметов
     if not bot.load_items_catalog():
         log("[!] Не удалось загрузить каталог предметов. Завершение работы.")
         sys.exit(1)
 
-    # 3. Режим работы (однократный или цикл)
     is_loop = cfg["settings"].get("loop_mode", False)
     interval = cfg["settings"].get("interval_seconds", 300)
 
