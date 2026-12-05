@@ -1,4 +1,4 @@
-# ![Warframe Market Price Undercutter](assets/readme-header.png)
+# <img src="assets/warframe-market-icon.png" alt="Warframe Market Price Undercutter" width="192">
 
 [English](#english) · [Русский](#русский)
 
