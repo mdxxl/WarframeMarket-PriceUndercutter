@@ -1,4 +1,8 @@
-# <img src="assets/warframe-market-icon.png" alt="Warframe Market Price Undercutter" width="192">
+<p align="center">
+  <img src="assets/warframe-market-icon.png" width="112" alt="Warframe Market Price Undercutter">
+</p>
+
+<h1 align="center">Warframe Market Price Undercutter</h1>
 
 [English](#english) · [Русский](#русский)
 
