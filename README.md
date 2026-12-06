@@ -91,3 +91,11 @@ python main.py
 Например, конкурент продаёт предмет за 20 платины. При `undercut_amount: 1` скрипт выставит ваш лот за 19. Ниже `min_price_floor` цена не опустится.
 
 **Скрипт может и поднять цену.** Если ваш лот уже дешевле рассчитанной цены, он всё равно выставит рассчитанную. Предварительного просмотра нет: после запуска цены меняются сразу в вашем аккаунте.
+
+## License / Лицензия
+
+MIT. See [LICENSE](LICENSE) / MIT. См. [LICENSE](LICENSE).
+
+Third-party assets: [assets/readme-header.LICENSE.txt](assets/readme-header.LICENSE.txt).
+
+Warframe and Warframe.market are trademarks of their respective owners. This project is not affiliated with Digital Extremes or Warframe.market. / Warframe и Warframe.market — товарные знаки соответствующих правообладателей. Проект не связан с Digital Extremes и Warframe.market.
